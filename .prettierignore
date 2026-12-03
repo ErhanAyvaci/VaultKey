@@ -1,0 +1,6 @@
+dist
+target
+src-tauri/gen
+src-tauri/target
+package-lock.json
+*.md

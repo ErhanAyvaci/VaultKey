@@ -1,0 +1,42 @@
+# Gizli veri: kasa, yedek, anahtar, sertifika
+*.vkey
+*.vkey.*
+*.vkbackup
+/vaults/
+/backups/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+*.p8
+*.cer
+*.crt
+*.der
+key.properties
+keystore.properties
+*.dmp
+*recovery-key*.pdf
+*recovery-key*.txt
+*kurtarma-anahtari*
+
+# Derleme ve bağımlılıklar (lockfile'lar commit edilir)
+node_modules/
+dist/
+target/
+src-tauri/gen/schemas/
+coverage/
+playwright-report/
+test-results/
+
+# Yerel
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

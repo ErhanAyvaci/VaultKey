@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Ana pencere: hiçbir Tauri yetkisi yok. Yeni yetki güvenlik incelemesi gerektirir.",
+  "windows": ["main"],
+  "permissions": []
+}
