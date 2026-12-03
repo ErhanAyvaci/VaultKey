@@ -1,0 +1,24 @@
+[workspace]
+members = ["crates/vaultkey-core", "src-tauri"]
+resolver = "3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Argon2 ve AEAD optimizasyonsuz çok yavaştır; yalnızca testleri hızlandırır.
+[profile.dev.package]
+argon2 = { opt-level = 3 }
+blake2 = { opt-level = 3 }
+chacha20 = { opt-level = 3 }
+poly1305 = { opt-level = 3 }
+serde_json = { opt-level = 3 }
+sha2 = { opt-level = 3 }

@@ -1,0 +1,25 @@
+[package]
+name = "vaultkey-core"
+version = "0.1.0"
+description = "VaultKey kasa çekirdeği: platformdan ve Tauri'den bağımsız"
+license = "MIT"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+argon2 = { version = "0.6", default-features = false, features = ["zeroize"] }
+# Doğrudan kullanılmaz; argon2 ve hkdf içindeki ara durumların silinmesi için.
+blake2 = { version = "0.11", default-features = false, features = ["zeroize"] }
+hmac = { version = "0.13", default-features = false, features = ["zeroize"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["zeroize"] }
+getrandom = "0.4"
+hkdf = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = { version = "0.11", default-features = false, features = ["zeroize"] }
+unicode-normalization = "0.1"
+zeroize = { version = "1.9", features = ["serde"] }

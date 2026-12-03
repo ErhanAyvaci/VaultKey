@@ -13,14 +13,5 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2.13", features = [] }
 
-[lints.rust]
-unsafe_code = "forbid"
-
-[lints.clippy]
-all = "deny"
-unwrap_used = "deny"
-
-[profile.release]
-lto = true
-codegen-units = 1
-strip = true
+[lints]
+workspace = true

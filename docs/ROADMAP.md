@@ -15,4 +15,5 @@
 - Aşama 0: tamamlandı, kullanıcı onayladı.
 - Aşama 1: tamamlandı. Lint, tip kontrolü, 4 test, üretim derlemesi ve Windows'ta açılış denendi.
 - Bağımlılık denetimi: npm 0 açık; `cargo audit` 0 açık, 1 uyarı (`chrono` bakımsız, RUSTSEC-2026-0543; `cargo tree` Windows derlemesinde göstermiyor).
-- Sırada: ARCHITECTURE içindeki Aşama 2 kapıları.
+- Aşama 2: tamamlandı. 28 Rust testi ve 6 arayüz/biçim testi geçti; biçim v1 donduruldu.
+- Sırada: ARCHITECTURE içindeki Aşama 3 kapıları (dosya yazma, kilit, kasa ekranları).

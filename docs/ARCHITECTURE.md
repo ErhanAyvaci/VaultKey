@@ -26,10 +26,9 @@ Platform bağdaştırıcı  Dosya, pano, işletim sistemi olayları
 - Her KEK, DEK'i ayrı bir yuvada XChaCha20-Poly1305 ile sarar.
 
 ### Argon2id
-Başlangıç: m=64 MiB, t=3, p=4. RFC 9106'nın ikinci önerisidir ve OWASP alt sınırının (19 MiB, t=2, p=1) üzerindedir. İlk öneri olan 2 GiB, mobil için uygun görülmedi. Ölçüm Aşama 2'nin ilk işidir; değerler biçim dondurulmadan sabitlenir. Sonrasında m ve t azaltılamaz.
+Yeni kasalar: **m=128 MiB, t=3, p=1** (ölçüm: PHASE2_DESIGN.md). OWASP alt sınırının (19 MiB, t=2, p=1) üzerindedir. Biçim dondurulduktan sonra m ve t azaltılamaz.
 Dosyadan okunan değerler KDF çalışmadan sınanır: 64 MiB <= m <= 1 GiB, 3 <= t <= 10, 1 <= p <= 8. Sınır dışı dosya reddedilir.
-- `argon2` için `zeroize` özelliği açılır. `parallel` ile p=4 veya p=1, bu ölçümle seçilir.
-- Bellek, hata döndürebilen yolla ayrılır. Yeni kasalardaki yazma üst sınırı mobil cihazlara uygun belirlenir.
+- `parallel` kapalıdır. Bellek, hata döndürebilen yolla ayrılır ve çağıran tarafından silinir.
 
 ### Ana parola politikası
 En az 12 karakter, en çok 1024 bayt (NFC sonrası UTF-8); kırpma yapılmaz. Yaygın parolalar yerel listeyle reddedilir, parola cümlesi önerilir.
@@ -75,7 +74,7 @@ Yuva düzeni (104 bayt):
 - **Kaydetme:** Aynı klasörde geçici dosya, diske boşaltma, yeniden okuyup doğrulama, atomik değiştirme. Bir önceki sürüm `<kasa>.vkey.prev` olarak tutulur (tam 1 adet).
 - **Windows:** Değiştirme API'si ve hata kodları Aşama 2'den önce seçilir; paylaşım hatalarında sınırlı yeniden deneme yapılır. Açılışta asıl dosya yoksa geçici ve önceki sürüm aranır, kullanıcı onayıyla kurtarılır. Bu durumda boş kasa önerilmez.
 - **Kilitleme:** Oturum kuşağı, mutex beklenmeden atomik artırılır. Kilit açma sonucu ve komutlar kuşağı denetler; eskiyse sonuç atılır. Disk G/Ç'si yalnızca şifreli anlık görüntüyle, oturum kilidi dışında ve ayrı yazma sırasında yapılır. Kaydedilmemiş taslak kilitlenince silinir; kullanıcı önceden uyarılır.
-- **Yazma sırası:** Tek yazıcı vardır. Anahtar değişikliği ve geri yükleme kuyruğu boşaltıp özel yazma hakkı alır. Her yazma, değiştirmeden hemen önce diskteki dosyanın beklenen temel sürüm olduğunu (kimlik, revizyon, yuva baytları) denetler; uyuşmazsa durur.
+- **Yazma sırası:** Tek yazıcı vardır. Anahtar değişikliği ve geri yükleme kuyruğu boşaltıp özel yazma hakkı alır. Her yazma, değiştirmeden hemen önce diskteki dosyanın beklenen temel sürüm olduğunu (tam SHA-256 özeti) denetler; uyuşmazsa durur.
 - **Kalıntılar:** Başarılı kilit açmada `.prev` yuvaları asıl dosyadan farklıysa silme yeniden denenir, başarısızlık bildirilir. Artık geçici dosyalar da kapsanır.
 - **Açılış kurtarması:** Aday dosya, parola veya kurtarma anahtarıyla tamamen çözülmeden asıl ada taşınmaz.
 - **Otomatik kilit:** Varsayılan 5 dakika; uygulama kapanınca ve desteklenirse oturum kilitlenince veya uykuda.
@@ -115,15 +114,14 @@ Parola değişikliği, kurtarma ile açma ve kurtarma anahtarını açma, yenile
 - Varsayılan 30 saniye sonra, kilitlenince ve kapanışta temizlenir. İçeriğin bize ait olduğu pano sıra numarasıyla denetlenir; parola bunun için saklanmaz.
 
 ## Mobil hazırlığı
-- Aynı biçim ve çekirdek kullanılır; 64 MiB mobil cihazda ayrıca ölçülür.
+- Aynı biçim ve çekirdek kullanılır; 128 MiB mobil cihazda ayrıca ölçülür.
 - Tauri 2 Android için Android Studio, SDK ve NDK gerekir. iOS derlemesi yalnızca macOS ve Xcode ile yapılır.
 - İlk mobil sürümde kasa, şifreli yedek dosyasıyla elle taşınabilir. Eşitleme ayrı tehdit modeli ve onay ister.
 
 ## Aşama kapıları (ikinci inceleme)
-**Aşama 2'den önce:**
-- Gövde düz metni: kodlama, içerik şema sürümü, alan ve kayıt sınırları, bilinmeyen alan davranışı, geçiş kuralı, şifreli son kayıt zamanı
-- Windows dosya değiştirme API'si ve hata kodları
-- Argon2 ölçümü biçim dondurulmadan yapılır
+**Aşama 2 kapıları:** PHASE2_DESIGN.md ile kapandı. Biçim v1 2026-12-03'te donduruldu.
+
+**Gerçek kullanımdan önce:** kaynağı ve lisansı belli daha geniş yaygın parola listesi.
 
 **Aşama 3'ten önce:** WebView2 çökme gönderiminin kapatılması ve yerel dökümlerin ele alınması; somut kasa klasörü; kilit, anahtar yazılırken devreye girerse kâğıttaki yeni anahtarın geçersiz olduğunu bildiren metin.
 

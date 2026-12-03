@@ -1,6 +1,6 @@
 # Güvenlik
 
-Durum: Aşama 1. Şifreleme içermeyen iskelet dışında uygulama kodu yoktur. VaultKey bağımsız denetimden geçmemiştir.
+Durum: Aşama 2 tamamlandı. Şifreleme çekirdeği yalnızca bellekte çalışır; uygulamaya bağlı değildir ve gerçek parola için kullanılmamalıdır. VaultKey bağımsız denetimden geçmemiştir.
 
 ## Geliştirme kuralları
 - Testlerde yalnızca uydurma kimlik bilgileri kullanılır.
