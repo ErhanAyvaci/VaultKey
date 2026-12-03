@@ -15,3 +15,7 @@ npm run tauri build
 Kontroller: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`; `src-tauri` içinde `cargo fmt --check`, `cargo clippy --all-targets --locked`, `cargo audit`.
 
 Tasarım: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/ROADMAP.md](docs/ROADMAP.md)
+
+## Lisans
+
+[MIT](LICENSE)

@@ -2,6 +2,7 @@
 name = "vaultkey"
 version = "0.1.0"
 description = "Yerel çalışan parola yöneticisi"
+license = "MIT"
 edition = "2024"
 rust-version = "1.92"
 publish = false
