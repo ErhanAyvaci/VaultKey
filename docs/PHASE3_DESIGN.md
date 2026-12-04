@@ -23,6 +23,8 @@ Kasa dosyası okuma/yazma, oturum ve kilit, otomatik kilit, tek örnek kilidi, T
 
 **`unsafe` istisnası:** Çalışma alanı kuralı `forbid` yerine `deny` olur. `vaultkey-core/src/lib.rs` kendi içinde `#![forbid(unsafe_code)]` taşır. Yalnızca `win_platform.rs` `#[allow(unsafe_code)]` alır; istisna iki API'yi kapsar (WebView2 ortam seçenekleri ve `WerAddExcludedApplication`); her blok `// SAFETY:` açıklaması taşır. Tek yeni bağımlılık: `webview2-com` ve `windows` (Tauri'nin kullandığı 0.62 sürümü, `Win32_System_ErrorReporting` özelliği).
 
+**Çökme testi:** `cargo build --release -p vaultkey --features "crash-test tauri/custom-protocol" --target-dir target/crash-test`; `VAULTKEY_CRASH_TEST=panic` dışlamalı, `=control` dışlamasız çöker (kontrol için kopyayı farklı adla çalıştır). Sonuç ROADMAP'te.
+
 **Doğrulama:** Açılan uygulamada ortam seçeneği, döküm klasörü yolu ve `crashpad-handler` elle denetlenir, sonuç ROADMAP'e yazılır. Microsoft'a gönderimin kapandığı dışarıdan doğrulanamaz.
 
 ## Kapı 2: Kasa klasörü

@@ -25,5 +25,9 @@ serde_json = "1"
 webview2-com = "0.39"
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_ErrorReporting", "Win32_UI_WindowsAndMessaging"] }
 
+[features]
+# Yalnızca elle WER doğrulaması için; normal sürüme asla eklenmez.
+crash-test = []
+
 [lints]
 workspace = true

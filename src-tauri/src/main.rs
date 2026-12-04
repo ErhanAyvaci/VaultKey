@@ -19,6 +19,32 @@ use store::{Store, StoreError};
 /// Otomatik kilit uyarısı bu kadar saniye kala gönderilir.
 const WARN_SECONDS: u64 = 30;
 
+/// Yalnızca `crash-test` özelliğiyle derlenir: WER dışlamasını elle doğrulamak için
+/// süreci bilerek çökertir (PHASE3_DESIGN Kapı 1). Normal sürümde boş işlevlerdir.
+mod crash_test {
+    #[cfg(feature = "crash-test")]
+    const VAR: &str = "VAULTKEY_CRASH_TEST";
+
+    /// `control`: dışlama yapılmaz; yöntemin raporu gördüğünü kanıtlamak için.
+    pub fn is_control() -> bool {
+        #[cfg(feature = "crash-test")]
+        return std::env::var(VAR).is_ok_and(|v| v == "control");
+        #[cfg(not(feature = "crash-test"))]
+        false
+    }
+
+    pub fn schedule() {
+        #[cfg(feature = "crash-test")]
+        if std::env::var_os(VAR).is_some() {
+            std::thread::spawn(|| {
+                std::thread::sleep(std::time::Duration::from_secs(4));
+                // Release'te `panic = "abort"`: süreç __fastfail ile sonlanır.
+                panic!("crash-test");
+            });
+        }
+    }
+}
+
 fn fatal(message: &str) -> ! {
     #[cfg(windows)]
     win_platform::show_fatal(message);
@@ -29,7 +55,8 @@ fn fatal(message: &str) -> ! {
 
 fn main() {
     #[cfg(windows)]
-    let error_reporting_excluded = win_platform::exclude_from_error_reporting();
+    let error_reporting_excluded =
+        !crash_test::is_control() && win_platform::exclude_from_error_reporting();
     #[cfg(not(windows))]
     let error_reporting_excluded = false;
 
@@ -106,6 +133,7 @@ fn main() {
             };
 
             let window = builder.build()?;
+            crash_test::schedule();
 
             #[cfg(windows)]
             {
