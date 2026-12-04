@@ -67,6 +67,25 @@ opaque_debug!(
     RecoveredVault
 );
 
+/// Kimliği doğrulanmamış başlık bilgisi. Yalnızca dosya adaylarını sıralamak ve
+/// karşılaştırmak içindir; hiçbir güvenlik kararı buna dayanmaz.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileInfo {
+    pub vault_id: [u8; 16],
+    pub revision: u64,
+    /// Anahtar yuvalarının özeti: anahtar değişikliğinden sonra farklıdır.
+    pub key_slots_digest: [u8; 32],
+}
+
+pub fn peek(file: &[u8]) -> Result<FileInfo, Error> {
+    let parsed = format::parse(file)?;
+    Ok(FileInfo {
+        vault_id: parsed.header.vault_id,
+        revision: parsed.header.revision,
+        key_slots_digest: crypto::sha256(&[parsed.aad.get(36..).ok_or(Error::Corrupt)?]),
+    })
+}
+
 /// Dosya katmanının özet denetimi için.
 pub fn file_digest(file: &[u8]) -> [u8; 32] {
     crypto::sha256(&[file])

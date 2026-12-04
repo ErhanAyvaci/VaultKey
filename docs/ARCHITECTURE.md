@@ -72,12 +72,12 @@ Yuva düzeni (104 bayt):
 - **Konum:** Varsayılan, kullanıcıya özel, eşitlenmeyen ve kaldırıcının silmediği yerel klasördür. Bulut klasörü seçilirse uyarılır.
 - **Oluşturma:** Hedef dosya varsa durur. Kurtarma anahtarı üretilir, gösterilir, kullanıcıya doğrulatılır; kasa ancak sonra yazılır.
 - **Kaydetme:** Aynı klasörde geçici dosya, diske boşaltma, yeniden okuyup doğrulama, atomik değiştirme. Bir önceki sürüm `<kasa>.vkey.prev` olarak tutulur (tam 1 adet).
-- **Windows:** Değiştirme API'si ve hata kodları Aşama 2'den önce seçilir; paylaşım hatalarında sınırlı yeniden deneme yapılır. Açılışta asıl dosya yoksa geçici ve önceki sürüm aranır, kullanıcı onayıyla kurtarılır. Bu durumda boş kasa önerilmez.
+- **Windows:** Değiştirme yöntemi PHASE2_DESIGN, ayrıntılar PHASE3_DESIGN "Dosya katmanı" bölümündedir. Açılışta asıl dosya yoksa geçici ve önceki sürüm aranır, kullanıcı onayıyla kurtarılır. Bu durumda boş kasa önerilmez.
 - **Kilitleme:** Oturum kuşağı, mutex beklenmeden atomik artırılır. Kilit açma sonucu ve komutlar kuşağı denetler; eskiyse sonuç atılır. Disk G/Ç'si yalnızca şifreli anlık görüntüyle, oturum kilidi dışında ve ayrı yazma sırasında yapılır. Kaydedilmemiş taslak kilitlenince silinir; kullanıcı önceden uyarılır.
 - **Yazma sırası:** Tek yazıcı vardır. Anahtar değişikliği ve geri yükleme kuyruğu boşaltıp özel yazma hakkı alır. Her yazma, değiştirmeden hemen önce diskteki dosyanın beklenen temel sürüm olduğunu (tam SHA-256 özeti) denetler; uyuşmazsa durur.
 - **Kalıntılar:** Başarılı kilit açmada `.prev` yuvaları asıl dosyadan farklıysa silme yeniden denenir, başarısızlık bildirilir. Artık geçici dosyalar da kapsanır.
 - **Açılış kurtarması:** Aday dosya, parola veya kurtarma anahtarıyla tamamen çözülmeden asıl ada taşınmaz.
-- **Otomatik kilit:** Varsayılan 5 dakika; uygulama kapanınca ve desteklenirse oturum kilitlenince veya uykuda.
+- **Otomatik kilit:** Varsayılan 5 dakika ve uygulama kapanınca. Uykudan uyanınca süre dolmuşsa hemen kilitlenir. Windows oturum kilidi (Win+L) Aşama 3'te dinlenmez; kasa süre dolunca kilitlenir.
 - **Tek örnek:** İkinci uygulama örneği aynı kasayı yazamaz.
 
 ### Anahtar değişikliği (tek ortak işlem)

@@ -23,7 +23,8 @@
         "generalAutofillEnabled": false,
         "devtools": false,
         "browserExtensionsEnabled": false,
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "create": false
       }
     ],
     "security": {

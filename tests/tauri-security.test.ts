@@ -21,12 +21,27 @@ it("üretim CSP'si uzak kaynağa ve satır içi koda izin vermez", () => {
   expect(JSON.stringify(csp)).not.toMatch(/unsafe|https:|wss?:|\*/);
 });
 
-it("arayüze hiçbir Tauri yetkisi verilmez", () => {
+it("arayüz yalnızca VaultKey komutlarını ve olay dinlemeyi çağırabilir", () => {
   expect(config.app.withGlobalTauri).toBe(false);
   expect(readdirSync("src-tauri/capabilities")).toEqual(["main.json"]);
-  expect(readJson("src-tauri/capabilities/main.json")).toMatchObject({
-    permissions: [],
-  });
+  const capability = readJson("src-tauri/capabilities/main.json") as {
+    permissions: string[];
+  };
+  const extra = capability.permissions.filter((p) => !p.startsWith("allow-"));
+  expect(extra).toEqual([
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+  ]);
+  // Uygulama komutları build.rs içinde izin listesine alınır.
+  const build = readFileSync("src-tauri/build.rs", "utf8");
+  expect(build).toContain("AppManifest::new().commands(COMMANDS)");
+  for (const p of capability.permissions.filter((p) =>
+    p.startsWith("allow-"),
+  )) {
+    expect(build).toContain(
+      `"${p.slice("allow-".length).replaceAll("-", "_")}"`,
+    );
+  }
   expect(config.app.security.capabilities).toEqual(["main"]);
 });
 
@@ -37,5 +52,7 @@ it("pencere gizli modda, otomatik doldurma ve geliştirici araçları kapalı", 
     generalAutofillEnabled: false,
     devtools: false,
     browserExtensionsEnabled: false,
+    // Pencere Rust'ta, özel WebView2 ortamıyla oluşturulur (PHASE3_DESIGN Kapı 1).
+    create: false,
   });
 });

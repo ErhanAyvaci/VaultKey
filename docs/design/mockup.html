@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>VaultKey — Aşama 3 tasarım taslağı</title>
+    <style>
+      /* Taslak: yalnızca görünüm. Tüm veriler uydurmadır. */
+      :root {
+        --bg: #0a0d0c;
+        --surface: #111614;
+        --surface-2: #171d1b;
+        --line: #232c29;
+        --line-strong: #33403c;
+        --text: #e7ecea;
+        --muted: #95a49f;
+        --faint: #6b7a75;
+        --accent: #45c49e;
+        --accent-ink: #04130e;
+        --warn: #e3aa55;
+        --danger: #ef7d70;
+        --radius: 10px;
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+        --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #050706;
+        color: var(--text);
+        font: 15px/1.5 var(--sans);
+        display: grid;
+        grid-template-columns: repeat(2, 960px);
+        gap: 32px;
+      }
+      .label {
+        grid-column: span 1;
+        color: var(--faint);
+        font-size: 13px;
+        margin: 0 0 -20px;
+      }
+      .frame {
+        width: 960px;
+        height: 620px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        background-color: var(--bg);
+      }
+      /* Ekran tonları: anlamı taşır. Renk katmanı çok yavaş döner (yalnızca transform,
+         renkler yeniden çizilmez). Uygulamada boyut 150vmax olur. */
+      .frame {
+        isolation: isolate;
+      }
+      .frame::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: 50%;
+        top: 50%;
+        width: 1300px;
+        height: 1300px;
+        background-image: var(--tone);
+        transform: translate(-50%, -50%) rotate(var(--start, 0deg));
+        animation: orbit 90s linear infinite;
+        pointer-events: none;
+      }
+      @keyframes orbit {
+        to {
+          transform: translate(-50%, -50%)
+            rotate(calc(var(--start, 0deg) + 360deg));
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .frame::before {
+          animation: none;
+        }
+      }
+      .tone-lock {
+        --tone:
+          radial-gradient(
+            30% 30% at 28% 30%,
+            rgba(69, 196, 158, 0.3),
+            transparent 70%
+          ),
+          radial-gradient(
+            32% 32% at 72% 72%,
+            rgba(52, 92, 130, 0.48),
+            transparent 70%
+          );
+      }
+      .tone-create {
+        --start: 90deg;
+        --tone:
+          radial-gradient(
+            32% 32% at 28% 30%,
+            rgba(58, 104, 140, 0.46),
+            transparent 70%
+          ),
+          radial-gradient(
+            28% 28% at 72% 72%,
+            rgba(69, 196, 158, 0.22),
+            transparent 70%
+          );
+      }
+      .tone-recovery {
+        --tone:
+          radial-gradient(
+            30% 30% at 28% 30%,
+            rgba(227, 170, 85, 0.26),
+            transparent 70%
+          ),
+          radial-gradient(
+            32% 32% at 72% 72%,
+            rgba(140, 78, 40, 0.4),
+            transparent 70%
+          );
+      }
+      .tone-open {
+        --start: 200deg;
+        --tone:
+          radial-gradient(
+            26% 26% at 30% 30%,
+            rgba(69, 196, 158, 0.16),
+            transparent 70%
+          ),
+          radial-gradient(
+            28% 28% at 72% 72%,
+            rgba(52, 92, 130, 0.28),
+            transparent 70%
+          );
+      }
+      .titlebar {
+        height: 36px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        color: var(--muted);
+        font-size: 12.5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .mark {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background: var(--accent);
+        display: grid;
+        place-items: center;
+      }
+      .mark svg {
+        width: 11px;
+        height: 11px;
+      }
+      .titlebar .win {
+        margin-left: auto;
+        letter-spacing: 18px;
+        color: var(--faint);
+      }
+      .center {
+        height: calc(100% - 36px);
+        display: grid;
+        place-items: center;
+      }
+      .panel {
+        width: 400px;
+      }
+      .wide {
+        width: 560px;
+      }
+      .state {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        color: var(--muted);
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        padding: 3px 10px 3px 8px;
+        margin-bottom: 18px;
+      }
+      .state svg {
+        width: 13px;
+        height: 13px;
+      }
+      .state.warn {
+        color: var(--warn);
+        border-color: rgba(227, 170, 85, 0.45);
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.25;
+        font-weight: 600;
+        margin: 0 0 6px;
+        letter-spacing: -0.01em;
+      }
+      .lead {
+        color: var(--muted);
+        margin: 0 0 26px;
+      }
+      label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        height: 44px;
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 0 6px 0 14px;
+        margin-bottom: 16px;
+      }
+      .field.focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(69, 196, 158, 0.22);
+      }
+      .field .dots {
+        flex: 1;
+        letter-spacing: 3px;
+        font-size: 18px;
+        color: var(--text);
+      }
+      .field .ph {
+        flex: 1;
+        color: var(--faint);
+      }
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        color: var(--muted);
+      }
+      .icon-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .btn {
+        height: 44px;
+        border-radius: var(--radius);
+        border: 1px solid transparent;
+        font: 600 15px var(--sans);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 18px;
+      }
+      .btn.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        width: 100%;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--text);
+        border-color: var(--line-strong);
+      }
+      .btn.sm {
+        height: 34px;
+        font-size: 13.5px;
+        padding: 0 12px;
+      }
+      .link {
+        color: var(--accent);
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 18px;
+      }
+      .foot {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 12px 18px;
+        font-size: 12.5px;
+        color: var(--faint);
+        display: flex;
+        justify-content: space-between;
+      }
+      .meter {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        margin: -6px 0 6px;
+      }
+      .meter span {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line-strong);
+      }
+      .meter .on {
+        background: var(--accent);
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+      .hint b {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .checks {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .checks li {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 4px;
+      }
+      .checks svg {
+        width: 14px;
+        height: 14px;
+        color: var(--accent);
+        flex: none;
+      }
+      .key {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        font: 500 17px var(--mono);
+        letter-spacing: 1px;
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-bottom: 16px;
+      }
+      .key span {
+        text-align: center;
+      }
+      .key i {
+        color: var(--faint);
+        font-style: normal;
+        font-size: 11px;
+        display: block;
+        letter-spacing: 0;
+      }
+      .notice {
+        border-left: 3px solid var(--warn);
+        background: rgba(227, 170, 85, 0.07);
+        padding: 10px 14px;
+        font-size: 13.5px;
+        color: #f0dcc0;
+        border-radius: 0 8px 8px 0;
+        margin-bottom: 18px;
+      }
+      .steps {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 18px;
+        font-size: 12.5px;
+        color: var(--faint);
+      }
+      .steps span {
+        padding-bottom: 6px;
+        border-bottom: 2px solid var(--line-strong);
+        flex: 1;
+      }
+      .steps .done {
+        color: var(--muted);
+        border-color: var(--accent);
+      }
+      .steps .now {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .check {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        font-size: 14px;
+        margin-bottom: 18px;
+      }
+      .box {
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid var(--line-strong);
+        border-radius: 5px;
+        flex: none;
+        margin-top: 2px;
+      }
+      /* Açık kasa */
+      .app {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        height: calc(100% - 36px);
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .side a {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 10px;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .side a.on {
+        background: var(--surface-2);
+        color: var(--text);
+        box-shadow: inset 2px 0 0 var(--accent);
+      }
+      .side small {
+        color: var(--faint);
+      }
+      .side h2 {
+        font-size: 11.5px;
+        color: var(--faint);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        margin: 18px 10px 6px;
+        text-transform: uppercase;
+      }
+      .side .bottom {
+        margin-top: auto;
+        font-size: 12.5px;
+        color: var(--faint);
+        padding: 10px;
+        border-top: 1px solid var(--line);
+      }
+      .main {
+        display: flex;
+        flex-direction: column;
+      }
+      .top {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .search {
+        flex: 1;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        height: 36px;
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 0 12px;
+        color: var(--faint);
+        font-size: 14px;
+      }
+      .search svg,
+      .btn svg {
+        width: 16px;
+        height: 16px;
+      }
+      .kbd {
+        margin-left: auto;
+        font: 12px var(--mono);
+        border: 1px solid var(--line-strong);
+        border-radius: 4px;
+        padding: 0 5px;
+      }
+      .timer {
+        font-size: 12.5px;
+        color: var(--muted);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .timer svg {
+        width: 14px;
+        height: 14px;
+      }
+      .empty {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        text-align: center;
+      }
+      .empty .glyph {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 14px;
+        color: var(--faint);
+      }
+      .empty h2 {
+        font-size: 18px;
+        margin: 0 0 6px;
+        font-weight: 600;
+      }
+      .empty p {
+        color: var(--muted);
+        margin: 0 0 18px;
+        max-width: 340px;
+      }
+      .toast {
+        position: absolute;
+        right: 18px;
+        top: 100px;
+        width: 320px;
+        background: var(--surface-2);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        font-size: 13.5px;
+      }
+      .toast b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .toast p {
+        margin: 0 0 10px;
+        color: var(--muted);
+      }
+      .toast .bar {
+        height: 3px;
+        background: var(--line-strong);
+        border-radius: 2px;
+        margin-bottom: 12px;
+        overflow: hidden;
+      }
+      .toast .bar span {
+        display: block;
+        width: 62%;
+        height: 100%;
+        background: var(--warn);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <symbol
+        id="lock"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </symbol>
+      <symbol
+        id="unlock"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 7.5-2" />
+      </symbol>
+      <symbol
+        id="eye"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol
+        id="check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12l5 5L20 7" />
+      </symbol>
+      <symbol
+        id="search"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </symbol>
+      <symbol
+        id="clock"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol
+        id="plus"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol
+        id="key"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="8" cy="15" r="4" />
+        <path d="M11 12l9-9M17 6l3 3M15 8l2 2" />
+      </symbol>
+      <symbol
+        id="printer"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+        />
+        <rect x="6" y="14" width="12" height="7" />
+      </symbol>
+    </svg>
+
+    <p class="label">1 · Kilit açma</p>
+    <p class="label">2 · Kasa oluşturma</p>
+
+    <section class="frame tone-lock">
+      <div class="titlebar">
+        <span class="mark"
+          ><svg>
+            <use href="#lock" style="color: var(--accent-ink)" /></svg></span
+        >VaultKey<span class="win">–□×</span>
+      </div>
+      <div class="center">
+        <div class="panel">
+          <div class="state">
+            <svg><use href="#lock" /></svg>Kilitli
+          </div>
+          <h1>Kasanın kilidini aç</h1>
+          <p class="lead">
+            Ana parolan bu bilgisayardan hiçbir yere gönderilmez.
+          </p>
+          <label>Ana parola</label>
+          <div class="field focus">
+            <span class="dots">••••••••••••••</span
+            ><span class="icon-btn" title="Parolayı göster"
+              ><svg><use href="#eye" /></svg
+            ></span>
+          </div>
+          <button class="btn primary">Kilidi aç</button>
+          <div class="row"><a class="link">Kurtarma anahtarıyla aç</a></div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>Yerel kasa · son kayıt 2 dakika önce</span
+        ><span>Kasayı değiştir</span>
+      </div>
+    </section>
+
+    <section class="frame tone-create">
+      <div class="titlebar">
+        <span class="mark"
+          ><svg>
+            <use href="#lock" style="color: var(--accent-ink)" /></svg></span
+        >VaultKey<span class="win">–□×</span>
+      </div>
+      <div class="center">
+        <div class="panel">
+          <div class="steps">
+            <span class="now">1 Ana parola</span><span>2 Kurtarma anahtarı</span
+            ><span>3 Doğrulama</span>
+          </div>
+          <h1>Ana parolanı belirle</h1>
+          <p class="lead">
+            Bu parolayı unutursan yalnızca kurtarma anahtarı kasayı açabilir.
+          </p>
+          <label>Ana parola</label>
+          <div class="field">
+            <span class="dots">••••••••••••••••••</span
+            ><span class="icon-btn"
+              ><svg><use href="#eye" /></svg
+            ></span>
+          </div>
+          <div class="meter">
+            <span class="on"></span><span class="on"></span
+            ><span class="on"></span><span></span>
+          </div>
+          <div class="hint">
+            Güç: <b>İyi</b> · birkaç kelimeden oluşan uzun bir cümle daha da
+            güçlü olur.
+          </div>
+          <label>Ana parola (tekrar)</label>
+          <div class="field"><span class="ph">Aynı parolayı yaz</span></div>
+          <ul class="checks">
+            <li>
+              <svg><use href="#check" /></svg>En az 12 karakter
+            </li>
+            <li>
+              <svg><use href="#check" /></svg>Yaygın veya tekrarlı bir parola
+              değil
+            </li>
+          </ul>
+          <button class="btn primary">Devam</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="label">3 · Kurtarma anahtarı</p>
+    <p class="label">4 · Açık kasa ve otomatik kilit uyarısı</p>
+
+    <section class="frame tone-recovery">
+      <div class="titlebar">
+        <span class="mark"
+          ><svg>
+            <use href="#lock" style="color: var(--accent-ink)" /></svg></span
+        >VaultKey<span class="win">–□×</span>
+      </div>
+      <div class="center">
+        <div class="panel wide">
+          <div class="steps">
+            <span class="done">1 Ana parola</span
+            ><span class="now">2 Kurtarma anahtarı</span
+            ><span>3 Doğrulama</span>
+          </div>
+          <div class="state warn">
+            <svg><use href="#key" /></svg>Yalnızca bir kez gösterilir
+          </div>
+          <h1>Kurtarma anahtarını kâğıda yaz</h1>
+          <p class="lead">
+            Ana parolanı unutursan kasayı yalnızca bu anahtar açar.
+          </p>
+          <div class="key">
+            <span>Q7MB<i>1</i></span
+            ><span>K2XA<i>2</i></span
+            ><span>W4NE<i>3</i></span
+            ><span>T6RP<i>4</i></span
+            ><span>B3HJ<i>5</i></span
+            ><span>Z5CV<i>6</i></span
+            ><span>M2LD<i>7</i></span> <span>Y7FQ<i>8</i></span
+            ><span>A4SU<i>9</i></span
+            ><span>G6KW<i>10</i></span
+            ><span>R3PN<i>11</i></span
+            ><span>D5XE<i>12</i></span
+            ><span>H2TB<i>13</i></span
+            ><span>V7JM<i>14</i></span>
+          </div>
+          <div class="notice">
+            Kasa dosyasıyla aynı yerde saklama. Bu anahtarı ve kasa dosyasını
+            birlikte bulan kişi kasayı açabilir.
+          </div>
+          <div class="check">
+            <span class="box"></span>Anahtarı yazdım veya yazdırdım, güvenli bir
+            yerde saklayacağım.
+          </div>
+          <div class="row" style="margin-top: 0; gap: 10px">
+            <button class="btn ghost">
+              <svg><use href="#printer" /></svg>Yazdır
+            </button>
+            <button class="btn primary" style="width: auto; opacity: 0.45">
+              Doğrulamaya geç
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame tone-open">
+      <div class="titlebar">
+        <span class="mark"
+          ><svg>
+            <use href="#lock" style="color: var(--accent-ink)" /></svg></span
+        >VaultKey<span class="win">–□×</span>
+      </div>
+      <div class="app">
+        <nav class="side">
+          <a class="on">Tüm kayıtlar <small>0</small></a>
+          <h2>Etiketler</h2>
+          <a style="color: var(--faint)">Henüz etiket yok</a>
+          <div class="bottom">
+            Kurtarma anahtarı: açık<br />Biçim v1 · yerel
+          </div>
+        </nav>
+        <div class="main">
+          <div class="top">
+            <div class="search">
+              <svg><use href="#search" /></svg>Kayıtlarda ara<span class="kbd"
+                >Ctrl K</span
+              >
+            </div>
+            <span class="timer"
+              ><svg><use href="#clock" /></svg>4:12 sonra kilitlenir</span
+            >
+            <button class="btn ghost sm">
+              <svg><use href="#lock" /></svg>Kilitle
+            </button>
+          </div>
+          <div class="empty">
+            <div>
+              <svg class="glyph"><use href="#unlock" /></svg>
+              <h2>Kasan hazır ve boş</h2>
+              <p>
+                İlk kaydını ekle. Parolalar yalnızca bu bilgisayarda, şifreli
+                olarak saklanır.
+              </p>
+              <button class="btn ghost">
+                <svg><use href="#plus" /></svg>Kayıt ekle
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast" role="alert">
+        <b>Kasa 30 saniye içinde kilitlenecek</b>
+        <p>Bir süredir işlem yapılmadı. Kaydedilmemiş değişiklikler silinir.</p>
+        <div class="bar"><span></span></div>
+        <button class="btn ghost sm">Açık tut</button>
+      </div>
+    </section>
+  </body>
+</html>

@@ -34,4 +34,4 @@ Kasa içeriği, ana parola, kurtarma anahtarı, türetilen anahtarlar (KEK), kas
 - **Bellek:** Rust tarafında sırlar `zeroize` ile silinir, ancak tüm kopyaların silindiği garanti edilemez. JavaScript dizeleri güvenilir biçimde silinemez.
 - **Pano:** Temizleme garanti değildir; başka programlar içeriği saklamış olabilir.
 - **Meta veri:** Dosya boyutu ve değişiklik zamanı gizlenmez.
-- **Çökme dökümü:** WebView2 çökerse döküm, arayüz belleğindeki sırları içerebilir. Aşama 3'ten önce ele alınacak.
+- **Çökme dökümü:** WebView2 veya VaultKey.exe çökerse döküm bellekteki sırları içerebilir. Microsoft'a gönderim kapatılır, WebView2 dökümleri en iyi çabayla silinir (PHASE3_DESIGN Kapı 1). Silinmeden önce diskte kalan döküm ve Windows'un başka yollarla topladığı tanılama verisi kapsam dışıdır.

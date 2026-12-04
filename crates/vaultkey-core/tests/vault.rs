@@ -3,7 +3,7 @@
 
 use vaultkey_core::{
     Entry, Error, MAX_FILE_LEN, RecoveryChange, RecoveryKey, Session, create_vault, file_digest,
-    new_entry_id,
+    new_entry_id, peek,
 };
 
 const PW: &str = "mavi kedi uzun yol";
@@ -54,6 +54,23 @@ fn create_save_reopen() {
     for secret in ["sentetik", "deneme", "example.invalid"] {
         assert!(!bytes.windows(secret.len()).any(|w| w == secret.as_bytes()));
     }
+}
+
+#[test]
+fn peek_tracks_revision_and_key_slots() {
+    let mut session = create_vault(PW, None, 1).unwrap().1.commit();
+    let (first, pending) = session.prepare_save(vec![], 2).unwrap();
+    session.commit(pending).unwrap();
+    let (second, pending) = session.prepare_save(vec![], 3).unwrap();
+    session.commit(pending).unwrap();
+    let (rekeyed, _) = session
+        .prepare_key_change(PW, PW2, RecoveryChange::Disable, 4)
+        .unwrap();
+    let [a, b, c] = [&first, &second, &rekeyed].map(|j| peek(j.bytes()).unwrap());
+    assert_eq!((a.vault_id, a.revision + 1), (b.vault_id, b.revision));
+    assert_eq!(a.key_slots_digest, b.key_slots_digest);
+    assert_ne!(b.key_slots_digest, c.key_slots_digest);
+    assert_eq!(peek(b"VAULTKEY").map(|_| ()), Err(Error::Corrupt));
 }
 
 #[test]
